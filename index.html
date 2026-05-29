@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Turk Tili Zamonlari Testi 🇹🇷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ivory:#fdf8f0;--card:#fff;--navy:#1a3a5c;--gold:#c8960c;
+  --gold-lt:#fef3c7;--correct:#15803d;--wrong:#b91c1c;
+  --correct-bg:#f0fdf4;--wrong-bg:#fef2f2;--gray:#6b7280;
+  --border:#e5e0d6;--shadow:0 4px 24px rgba(26,58,92,.10);--r:16px;
+}
+html,body{min-height:100vh;background:var(--ivory);font-family:'Nunito',sans-serif;color:var(--navy)}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    repeating-linear-gradient(45deg,transparent,transparent 28px,rgba(200,150,12,.04) 28px,rgba(200,150,12,.04) 30px),
+    repeating-linear-gradient(-45deg,transparent,transparent 28px,rgba(26,58,92,.03) 28px,rgba(26,58,92,.03) 30px);
+}
+.screen{display:none;position:relative;z-index:1}
+.screen.active{display:block}
+.page{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:36px 16px 72px}
+
+/* Welcome */
+.welcome-header{text-align:center;margin-bottom:44px}
+.welcome-header .flag{font-size:54px;margin-bottom:14px;display:block;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.welcome-header h1{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,42px);line-height:1.2}
+.welcome-header p{color:var(--gray);font-size:16px;margin-top:10px}
+.level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;width:100%;max-width:900px}
+.level-card{
+  background:var(--card);border-radius:var(--r);padding:28px 24px;cursor:pointer;
+  box-shadow:var(--shadow);border:2px solid transparent;transition:all .22s;
+  position:relative;overflow:hidden;
+}
+.level-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent,var(--gold));transition:height .22s}
+.level-card:hover{transform:translateY(-5px);box-shadow:0 14px 44px rgba(26,58,92,.18);border-color:var(--accent,var(--gold))}
+.level-card:hover::before{height:6px}
+.level-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
+  font-weight:700;font-size:13px;margin-bottom:12px;
+  background:color-mix(in srgb,var(--accent,var(--gold)) 15%,transparent);
+  color:var(--accent,var(--gold));
+}
+.level-card h2{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:6px}
+.level-card>p{color:var(--gray);font-size:14px;margin-bottom:4px}
+.q-count{font-size:13px;color:#9ca3af;margin-bottom:14px}
+.tense-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tense-tag{background:var(--ivory);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-size:11px}
+.tenses-reference{margin-top:52px;width:100%;max-width:900px}
+.tenses-reference h3{font-family:'Playfair Display',serif;font-size:20px;text-align:center;margin-bottom:20px}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ref-card{background:var(--card);border-radius:12px;padding:14px 16px;border-left:4px solid var(--tc,var(--gold));box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.ref-card .ref-name{font-weight:700;font-size:14px;margin-bottom:2px}
+.ref-card .ref-rule{font-size:12px;color:var(--gray)}
+.ref-card .ref-ex{font-size:12px;color:var(--navy);margin-top:4px;font-style:italic}
+
+/* Quiz */
+.quiz-wrap{width:100%;max-width:680px}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:12px}
+.back-btn{
+  background:none;border:1px solid var(--border);border-radius:8px;
+  padding:7px 14px;font-family:'Nunito',sans-serif;font-size:13px;
+  color:var(--gray);cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.back-btn:hover{background:var(--ivory);color:var(--navy)}
+.progress-wrap{flex:1}
+.progress-label{font-size:12px;color:var(--gray);margin-bottom:5px;text-align:right}
+.progress-bar{height:6px;background:var(--border);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#f59e0b);border-radius:999px;transition:width .45s ease}
+.level-tag{font-size:13px;font-weight:700;color:var(--gray);min-width:60px;text-align:right}
+.question-card{
+  background:var(--card);border-radius:var(--r);padding:32px 28px;
+  box-shadow:var(--shadow);margin-bottom:14px;animation:slideIn .25s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.tense-badge-q{display:inline-block;padding:4px 13px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:18px;color:#fff}
+.question-text{font-family:'Playfair Display',serif;font-size:clamp(16px,2.5vw,19px);line-height:1.6;white-space:pre-line}
+.options-grid{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.option-btn{
+  display:flex;align-items:center;gap:14px;padding:14px 18px;
+  border-radius:12px;border:2px solid var(--border);background:var(--card);
+  cursor:pointer;text-align:left;font-family:'Nunito',sans-serif;
+  font-size:15px;color:var(--navy);transition:all .18s;width:100%;line-height:1.4;
+}
+.option-btn:not(.answered):hover{border-color:var(--gold);background:var(--gold-lt);transform:translateX(4px)}
+.option-btn.correct{border-color:var(--correct);background:var(--correct-bg);color:var(--correct);font-weight:700}
+.option-btn.wrong{border-color:var(--wrong);background:var(--wrong-bg);color:var(--wrong)}
+.option-btn.dimmed{opacity:.4;cursor:default}
+.opt-letter{
+  width:28px;height:28px;border-radius:50%;background:var(--ivory);
+  border:1px solid var(--border);display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:all .18s;
+}
+.option-btn.correct .opt-letter{background:var(--correct);border-color:var(--correct);color:#fff}
+.option-btn.wrong .opt-letter{background:var(--wrong);border-color:var(--wrong);color:#fff}
+.explanation-box{
+  background:var(--card);border-radius:12px;padding:18px 20px;
+  border-left:4px solid var(--correct);box-shadow:var(--shadow);
+  margin-bottom:14px;animation:slideIn .3s ease;
+}
+.explanation-box.wrong-exp{border-left-color:var(--wrong)}
+.exp-head{font-weight:700;font-size:14px;margin-bottom:8px}
+.exp-head.c{color:var(--correct)}
+.exp-head.w{color:var(--wrong)}
+.explanation-box p{font-size:14px;color:#374151;white-space:pre-line;line-height:1.65}
+.next-btn{
+  width:100%;padding:14px;background:linear-gradient(135deg,var(--navy),#2a5298);
+  color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-size:16px;font-weight:700;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,58,92,.3)}
+
+/* Results */
+.results-card{
+  background:var(--card);border-radius:var(--r);padding:40px 32px;
+  box-shadow:var(--shadow);text-align:center;max-width:520px;width:100%;animation:slideIn .3s ease;
+}
+.results-card h2{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:6px}
+.result-emoji{font-size:40px;margin-bottom:4px}
+.result-sub{color:var(--gray);font-size:14px;margin-top:4px}
+.score-circle{
+  width:120px;height:120px;border-radius:50%;
+  background:linear-gradient(135deg,var(--navy),#2a5298);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  margin:24px auto;color:#fff;box-shadow:0 8px 32px rgba(26,58,92,.3);
+}
+.score-num{font-size:38px;font-weight:700;line-height:1}
+.score-denom{font-size:14px;opacity:.75}
+.score-msg{font-size:15px;color:var(--gray);margin-bottom:28px}
+.score-msg strong{color:var(--navy)}
+.breakdown-title{font-weight:700;font-size:15px;margin-bottom:12px;text-align:left}
+.breakdown-list{display:flex;flex-direction:column;gap:8px;margin-bottom:28px}
+.breakdown-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:var(--ivory);border-radius:8px;font-size:14px;
+}
+.br-tense{font-weight:600}
+.br-score{font-weight:700}
+.br-score.good{color:var(--correct)}
+.br-score.mid{color:#d97706}
+.br-score.bad{color:var(--wrong)}
+.results-actions{display:flex;flex-direction:column;gap:10px}
+.retry-btn{
+  padding:13px;background:linear-gradient(135deg,var(--navy),#2a5298);
+  color:#fff;border:none;border-radius:12px;font-family:'Nunito',sans-serif;
+  font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.retry-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(26,58,92,.3)}
+.home-btn{
+  padding:12px;background:var(--ivory);color:var(--navy);
+  border:2px solid var(--border);border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.home-btn:hover{border-color:var(--navy);background:var(--card)}
+@media(max-width:480px){
+  .question-card{padding:22px 16px}
+  .level-grid{grid-template-columns:1fr}
+  .ref-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen active">
+ <div class="page">
+  <div class="welcome-header">
+   <span class="flag">🇹🇷</span>
+   <h1>Turk Tili Zamonlari<br>Testi</h1>
+   <p>Daraja tanlang — savollar har safar aralashib keladi</p>
+  </div>
+  <div class="level-grid">
+   <div class="level-card" style="--accent:#16a34a" onclick="startLevel('A1')">
+    <div class="level-badge" style="--accent:#16a34a">A1 · Boshlang'ich</div>
+    <h2>A1 — Boshlang'ich</h2>
+    <p>Asosiy zamonlar — hozirgi, o'tgan va kelajak</p>
+    <div class="q-count">20 savol · aralashtirilib beriladi</div>
+    <div class="tense-tags">
+     <span class="tense-tag">Şimdiki (-iyor)</span>
+     <span class="tense-tag">Geçmiş (-di)</span>
+     <span class="tense-tag">Gelecek (-ecek)</span>
+     <span class="tense-tag">Geniş (-ir/-ar)</span>
+    </div>
+   </div>
+   <div class="level-card" style="--accent:#ea580c" onclick="startLevel('B1')">
+    <div class="level-badge" style="--accent:#ea580c">B1 · O'rta daraja</div>
+    <h2>B1 — O'rta daraja</h2>
+    <p>Geniş zamon, miş'li geçmiş va inkor shakllar</p>
+    <div class="q-count">20 savol · aralashtirilib beriladi</div>
+    <div class="tense-tags">
+     <span class="tense-tag">Geniş Zaman</span>
+     <span class="tense-tag">-miş'li Geçmiş</span>
+     <span class="tense-tag">Inkor shakllar</span>
+     <span class="tense-tag">Zamon farqlari</span>
+    </div>
+   </div>
+   <div class="level-card" style="--accent:#9333ea" onclick="startLevel('B2')">
+    <div class="level-badge" style="--accent:#9333ea">B2 · Yuqori o'rta</div>
+    <h2>B2 — Yuqori o'rta</h2>
+    <p>Murakkab zamonlar va shartli gaplar</p>
+    <div class="q-count">20 savol · aralashtirilib beriladi</div>
+    <div class="tense-tags">
+     <span class="tense-tag">-iyordu</span>
+     <span class="tense-tag">-mişti</span>
+     <span class="tense-tag">Shartli (-sa)</span>
+     <span class="tense-tag">-ecekti</span>
+    </div>
+   </div>
+  </div>
+  <div class="tenses-reference">
+   <h3>📖 Zamonlar qisqacha ma'lumotnomasi</h3>
+   <div class="ref-grid">
+    <div class="ref-card" style="--tc:#2563eb"><div class="ref-name" style="color:#2563eb">Şimdiki Zaman</div><div class="ref-rule">kök + -(i)yor + şahs</div><div class="ref-ex">gel → geliyor-um</div></div>
+    <div class="ref-card" style="--tc:#7c3aed"><div class="ref-name" style="color:#7c3aed">Geçmiş Zaman</div><div class="ref-rule">kök + -di/-dı/-ti/-tı + şahs</div><div class="ref-ex">git → git-ti-m</div></div>
+    <div class="ref-card" style="--tc:#059669"><div class="ref-name" style="color:#059669">Gelecek Zaman</div><div class="ref-rule">kök + -ecek/-acak + şahs</div><div class="ref-ex">gel → gel-ecek-im</div></div>
+    <div class="ref-card" style="--tc:#d97706"><div class="ref-name" style="color:#d97706">Geniş Zaman</div><div class="ref-rule">kök + -ir/-ar/-er/-ır + şahs</div><div class="ref-ex">iç → iç-er-im</div></div>
+    <div class="ref-card" style="--tc:#ea580c"><div class="ref-name" style="color:#ea580c">-miş'li Geçmiş</div><div class="ref-rule">kök + -miş/-mış/-müş/-muş</div><div class="ref-ex">gel → gel-miş</div></div>
+    <div class="ref-card" style="--tc:#dc2626"><div class="ref-name" style="color:#dc2626">O'tgan davomli</div><div class="ref-rule">kök + -iyor + -du/-dı</div><div class="ref-ex">uyu → uyu-yor-du-m</div></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+ <div class="page">
+  <div class="quiz-wrap">
+   <div class="quiz-top">
+    <button class="back-btn" onclick="goHome()">← Chiqish</button>
+    <div class="progress-wrap">
+     <div class="progress-label" id="progress-label">1 / 20</div>
+     <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="level-tag" id="level-tag">A1</div>
+   </div>
+   <div class="question-card" id="question-card">
+    <div class="tense-badge-q" id="tense-badge"></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options-grid" id="options-grid"></div>
+   </div>
+   <div id="explanation-area" style="display:none">
+    <div class="explanation-box" id="explanation-box">
+     <div class="exp-head" id="exp-head"></div>
+     <p id="exp-text"></p>
+    </div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()"></button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+ <div class="page">
+  <div class="results-card">
+   <div class="result-emoji" id="result-emoji">🏆</div>
+   <h2>Test yakunlandi!</h2>
+   <p class="result-sub" id="result-sub"></p>
+   <div class="score-circle">
+    <span class="score-num" id="score-num">0</span>
+    <span class="score-denom" id="score-denom">/ 20</span>
+   </div>
+   <p class="score-msg"><strong id="score-msg-text"></strong></p>
+   <div class="breakdown-title">Zamonlar bo'yicha natija:</div>
+   <div class="breakdown-list" id="breakdown-list"></div>
+   <div class="results-actions">
+    <button class="retry-btn" onclick="retryLevel()">🔄 Qaytadan urinish</button>
+    <button class="home-btn" onclick="goHome()">🏠 Daraja tanlash</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<script>
+const TC={
+  "Şimdiki Zaman":"#2563eb","Geçmiş Zaman":"#7c3aed",
+  "Gelecek Zaman":"#059669","Geniş Zaman":"#d97706",
+  "Miş'li Geçmiş":"#ea580c","O'tgan davomli zamon":"#dc2626",
+  "O'tgan mukammal":"#6d28d9","O'tgan kelgusi":"#0891b2",
+  "Shartli gap":"#be185d"
+};
+
+const LEVEL_META={
+  A1:{label:"A1",title:"Boshlang'ich",accent:"#16a34a"},
+  B1:{label:"B1",title:"O'rta daraja",accent:"#ea580c"},
+  B2:{label:"B2",title:"Yuqori o'rta",accent:"#9333ea"}
+};
+
+const QUESTIONS={
+A1:[
+  {tense:"Şimdiki Zaman",
+   q:'Bo\'sh joyni to\'ldiring:\n"Ben şu an kitap ___."',
+   opts:["okursun","okuyorum","okudum","okuyacağım"],ans:1,
+   exp:"oku + yor + um = okuyorum\nŞimdiki zaman (-iyor) HOZIR sodir bo'layotgan harakatni ifodalaydi."},
+  {tense:"Şimdiki Zaman",
+   q:'"O şu an uyuyor." — Bu gap qaysi zamonda?',
+   opts:["Geçmiş (-di)","Gelecek (-ecek)","Şimdiki (-iyor)","Geniş (-ir)"],ans:2,
+   exp:"'-iyor' qo'shimchasi şimdiki zaman belgisi.\nuyu + yor + (o uchun qo'shimcha yo'q) = uyuyor."},
+  {tense:"Şimdiki Zaman",
+   q:'"Siz şu an ne ___?" (Siz hozir nima yeyapsiz?)',
+   opts:["yerdiniz","yiyorsunuz","yiyeceksiniz","yersiniz"],ans:1,
+   exp:"ye + yor + sunuz = yiyorsunuz\n'Siz' uchun -sunuz/-sünüz qo'shimchasi ishlatiladi."},
+  {tense:"Şimdiki Zaman",
+   q:'"Sen nerede ___?" (Sen hozir qayerda yashamoqdasan?)',
+   opts:["yaşardın","yaşıyorsun","yaşayacaksın","yaşadın"],ans:1,
+   exp:"yaşa + yor + sun = yaşıyorsun\n'Sen' uchun -sun qo'shimchasi. Hozirgi holat → -iyor."},
+  {tense:"Şimdiki Zaman",
+   q:'"Onlar şu an parkta ___." (Ular hozir parkda o\'ynayapti)',
+   opts:["oynadılar","oynayacaklar","oynuyorlar","oynarlar"],ans:2,
+   exp:"oyna + yor + lar = oynuyorlar\n'Onlar' uchun şimdiki zaman: -yor + lar. 'Şu an' belgisi."},
+  {tense:"Şimdiki Zaman",
+   q:'Qaysi gap HOZIRGI VAQTNI ifodalaydi?',
+   opts:["Dün eve gittim","Yarın okula gideceğim","Şu an müzik dinliyorum","Her gün koşarım"],ans:2,
+   exp:"'Şu an' (hozir) + '-iyor' = şimdiki zaman.\n'Dün' → geçmiş · 'Yarın' → gelecek · 'Her gün' → geniş zaman."},
+  {tense:"Geçmiş Zaman",
+   q:'"Dün okula ___." (Kecha maktabga bordim)',
+   opts:["gidiyorum","gideceğim","gittim","giderim"],ans:2,
+   exp:"git + di + m = gittim\nKecha sodir bo'lgan harakat uchun -di'li geçmiş zaman.\n(git → gitt — ünsüz sertleşmesi)"},
+  {tense:"Geçmiş Zaman",
+   q:'"O dün film ___." (U kecha film ko\'rdi)',
+   opts:["izliyor","izleyecek","izledi","izler"],ans:2,
+   exp:"izle + di = izledi\n'O' (u) uchun shaxs qo'shimchasi qo'shilmaydi — fe'l yakka qoladi."},
+  {tense:"Geçmiş Zaman",
+   q:'"Biz dün parkta ___." (Biz kecha parkda dam oldik)',
+   opts:["dinleniyoruz","dinleneceğiz","dinlendik","dinleniriz"],ans:2,
+   exp:"dinlen + di + k = dinlendik\n'Biz' uchun geçmiş zaman: -di + k = -dik. 'Dün' (kecha) belgisi."},
+  {tense:"Geçmiş Zaman",
+   q:'"Bugün sabah ne ___?" (Bu kuni ertalab nima ichdingiz? — siz)',
+   opts:["içiyorsunuz","içeceksiniz","içtiniz","içersiniz"],ans:2,
+   exp:"iç + ti + niz = içtiniz\n'Siz' uchun geçmiş zaman: -ti + niz. 'Bugün sabah' — o'tgan zamon belgisi."},
+  {tense:"Geçmiş Zaman",
+   q:'"Siz dün nereye ___?" (Siz kecha qaerga bordingiz?)',
+   opts:["gidiyorsunuz","gideceksiniz","gittiniz","gidersiniz"],ans:2,
+   exp:"git + ti + niz = gittiniz\n'Siz' uchun geçmiş zaman: -ti + niz. 'Dün' (kecha) belgisi."},
+  {tense:"Gelecek Zaman",
+   q:'"Yarın İstanbul\'a ___." (Ertaga Istanbulga boraman)',
+   opts:["gidiyorum","gittim","gideceğim","giderim"],ans:2,
+   exp:"git + ecek + im = gideceğim\nKelajak zamon uchun -ecek/-acak qo'shimchasi.\n(git → gide — ünsüz yumuşaması)"},
+  {tense:"Gelecek Zaman",
+   q:'"Biz yarın ne ___?" (Biz ertaga nima qilamiz?)',
+   opts:["yapıyoruz","yaptık","yapacağız","yaparız"],ans:2,
+   exp:"yap + acak + ız = yapacağız\n'Biz' uchun -ız/-iz/-uz/-üz.\n(yapacak → yapacağ — ğ yumuşaması)"},
+  {tense:"Gelecek Zaman",
+   q:'"O yarın ders ___." (U ertaga dars o\'qiydi)',
+   opts:["çalışıyor","çalıştı","çalışacak","çalışır"],ans:2,
+   exp:"çalış + acak = çalışacak\n'O' uchun gelecek zaman: -ecek/-acak (şahs qo'shimchasi qo'shilmaydi).\n'Yarın' (ertaga) belgisi."},
+  {tense:"Gelecek Zaman",
+   q:'"Siz de ___ mi?" (Sizlar ham kelasizmi — kelajakda?)',
+   opts:["geldiniz mi","geliyorsunuz mu","gelecek misiniz","gelir misiniz"],ans:2,
+   exp:"gel + ecek + misiniz = gelecek misiniz\nGelecek zamon savol shakli: -ecek + mi + şahs."},
+  {tense:"Geniş Zaman",
+   q:'"Ali her sabah çay ___." (Ali har kuni ertalab choy ichadi)',
+   opts:["içiyor","içti","içer","içecek"],ans:2,
+   exp:"iç + er = içer\nGeniş zaman (-ar/-er/-ir) ODATIY, takrorlanuvchi harakatlar uchun.\n'Her sabah' (har ertalab) — bu belgisi."},
+  {tense:"Geniş Zaman",
+   q:'"Su yüz derecede ___." (Suv 100 darajada qaynaydi)',
+   opts:["kaynıyor","kayndı","kaynar","kaynayacak"],ans:2,
+   exp:"kayn + ar = kaynar\nGeniş zamon UMUMIY VA ILMIY HAQIQATLAR uchun ishlatiladi.\n'Suv 100°C da qaynaydi' — har doim shunday, o'zgarmaydi."},
+  {tense:"Geniş Zaman",
+   q:'"O her zaman erken ___." (U har doim erta turadi)',
+   opts:["kalktı","kalkıyor","kalkar","kalkacak"],ans:2,
+   exp:"kalk + ar = kalkar\nGeniş zaman: har doim, har vaqt sodir bo'ladigan harakat uchun.\n'Her zaman' (har doim) belgisi."},
+  {tense:"Geniş Zaman",
+   q:'"Köpekler et ___." (Itlar go\'sht yeydi — umumiy haqiqat)',
+   opts:["yiyor","yedi","yer","yiyecek"],ans:2,
+   exp:"ye + r = yer\nGeniş zamon umumiy haqiqat: itlar nima yeydi? 'Yer' (yeydi/iste) — har doim shunday."},
+  {tense:"Şimdiki Zaman",
+   q:'"Ben şu an ___ ve çok yorgunum." (Men hozir yugurmoqdaman)',
+   opts:["koştum","koşacağım","koşuyorum","koşarım"],ans:2,
+   exp:"koş + uyor + um = koşuyorum\n'Şu an' (hozir) + 'çok yorgunum' — hozirgi holat.\n-iyor = şimdiki zaman."}
+],
+
+B1:[
+  {tense:"Geniş Zaman",
+   q:'"Ali her gün spor ___." (Ali har kuni sport qiladi — odatda)',
+   opts:["yapıyor","yaptı","yapar","yapacak"],ans:2,
+   exp:"yap + ar = yapar\nGeniş zamon odatiy, umumiy harakatlar uchun.\n'Her gün' (har kuni) — takrorlanuvchi harakat belgisi."},
+  {tense:"Geniş Zaman",
+   q:'"O hiç süt ___." (U hech qachon sut ichmaydi)',
+   opts:["içmiyor","içmez","içmeyecek","içmedi"],ans:1,
+   exp:"iç + mez = içmez\nGeniş zamon INKOR shakli: -maz/-mez qo'shimchasi.\n'Hiç' (hech qachon) + geniş zamon inkor = içmez."},
+  {tense:"Geniş Zaman",
+   q:'"Ben genellikle sabah ___." (Men odatda ertalab yuguraman)',
+   opts:["koşuyorum","koştum","koşarım","koşacağım"],ans:2,
+   exp:"koş + ar + ım = koşarım\n'Genellikle' (odatda) — geniş zamon belgisi.\n1-şahs yakka: koşarım."},
+  {tense:"Geniş Zaman",
+   q:'"Türkler çay ___." (Turklar choy ichadi — milliy odat)',
+   opts:["içiyor","içti","içer","içecek"],ans:2,
+   exp:"iç + er = içer\nGeniş zamon milliy odatlar va umumiy xarakter uchun.\nHar doim shunday → geniş zamon."},
+  {tense:"Geniş Zaman",
+   q:'"O her hafta kitap ___." (U har hafta kitob o\'qiydi)',
+   opts:["okuyordu","okudu","okur","okuyacak"],ans:2,
+   exp:"oku + r = okur\n'Her hafta' (har hafta) takrorlanuvchi harakat → geniş zamon.\nokur = oku + r."},
+  {tense:"Geniş Zaman",
+   q:'Geniş zamon va şimdiki zamonning TO\'G\'RI juftini tanlang:',
+   opts:[
+     '"Her gün koşuyorum" / "Şu an koşarım"',
+     '"Her gün koşarım" / "Şu an koşuyorum"',
+     '"Her gün koştum" / "Şu an koşacağım"',
+     '"Her gün koşacağım" / "Şu an koştum"'],ans:1,
+   exp:"Geniş zaman (koşarım) = ODATIY harakat.\nŞimdiki zaman (koşuyorum) = HOZIRGI davomli harakat."},
+  {tense:"Miş'li Geçmiş",
+   q:'"Türkiye çok güzelmiş!" — Bu gap nimani anglatadi?',
+   opts:[
+     "Turkiya juda chiroyli bo'ladi (kelajak)",
+     "Turkiya juda chiroyli ekan (ko'rganim yo'q, eshitdim)",
+     "Turkiya juda chiroylidi (hozir ko'ryapman)",
+     "Turkiya juda chiroyli bo'lyapti"],ans:1,
+   exp:"-miş qo'shimchasi BOSHQALARDAN ESHITILGAN yoki TAXMIN QILINGAN ma'lumotni ifodalaydi.\nSo'zlovchi Turkiyani o'zi ko'rmagan, boshqalardan eshitgan."},
+  {tense:"Miş'li Geçmiş",
+   q:'"Ali dün buraya gelmiş." — So\'zlovchi bu voqeani qanday bilgan?',
+   opts:[
+     "O'zi ko'rgan — boshqalarga aytmoqda",
+     "Hali sodir bo'lmagan",
+     "O'zi ko'rmagan, boshqalardan eshitgan yoki keyin bilib olgan",
+     "Aniq biladi"],ans:2,
+   exp:"-miş'li geçmiş: voqeani boshqalardan eshitgan yoki keyinroq bilib olgan.\nAgar o'zi ko'rgan bo'lsa → 'geldi' (-di'li geçmiş) ishlatilardi."},
+  {tense:"Miş'li Geçmiş",
+   q:'"O dün gece ___, ama ben bilmiyordum." (U kecha kech kelgan ekan)',
+   opts:["geldi","geliyordu","gelmiş","gelecekti"],ans:2,
+   exp:"gel + miş = gelmiş\nSo'zlovchi buni KEYINROQ bilib olgan (o'zi ko'rmagan).\n'ama ben bilmiyordum' ham buni tasdiqlaydi."},
+  {tense:"Miş'li Geçmiş",
+   q:'"O çok yorulmuş." — Bu gapdan nimani anglaysiz?',
+   opts:[
+     "U juda charchagan (o'zi aytdi)",
+     "U charchagan ko'rinadi / shunday tuyulmoqda",
+     "U ertaga charchaydi",
+     "U hech qachon charchamadi"],ans:1,
+   exp:"-miş ko'rinadigan belgi yoki taxmin uchun ham ishlatiladi.\n'Yorulmuş' = charchagan ko'rinadi — so'zlovchi buni ko'zdan bilyapti."},
+  {tense:"Miş'li Geçmiş",
+   q:'"Annem de genç vaktinde çok güzelmiş." — Kim buni qanday biladi?',
+   opts:[
+     "So'zlovchi o'zi ko'rgan — u yosh edi",
+     "So'zlovchi foto yoki oila hikoyalaridan bilgan",
+     "So'zlovchi taxmin qilmoqda — aniq emas",
+     "So'zlovchi yolg'on gapiryapti"],ans:1,
+   exp:"Ona yosh bo'lganda so'zlovchi tug'ilmagan yoki kichkina edi.\n-miş = foto, hikoya yoki boshqalardan eshitib bilgan."},
+  {tense:"Miş'li Geçmiş",
+   q:'Ertak va afsonalarda ko\'pincha qaysi zamon ishlatiladi?',
+   opts:["Şimdiki zaman (-iyor)","Gelecek zaman (-ecek)","-miş'li geçmiş (-miş)","Geniş zaman (-ir)"],ans:2,
+   exp:"Ertaklarda '-miş' ishlatiladi, chunki ular xayoliy voqealar.\n'Bir varmış, bir yokmuş...' (Bir bor ekan, bir yo'q ekan...) — klassik ertak boshlanishi."},
+  {tense:"Miş'li Geçmiş",
+   q:'Qaysi gapda "eshitilgan xabar" ma\'nosi bor?',
+   opts:[
+     "Ali dün erken kalktı.",
+     "Dün trafik çok kötüymüş.",
+     "Hava yarın güzel olacak.",
+     "Ben her sabah kahve içerim."],ans:1,
+   exp:"\"kötüymüş\" = kötü + -ydı + -miş → eshitilgan xabar.\nSo'zlovchi tiqilinchni o'zi ko'rmagan, eshitgan.\nQolgan gaplar: -dı (o'zi ko'rgan), -acak (kelajak), -ir (odatiy)."},
+  {tense:"Geçmiş Zaman",
+   q:'"Ben dün sinemaya ___." (Men kecha kinoteatrga BORMADIM)',
+   opts:["gitmedim","gitmeyeceğim","gitmiyorum","gitmem"],ans:0,
+   exp:"git + me + di + m = gitmedim\n-di'li geçmiş INKOR: fe'l + -me + -di + şahs.\n'Dün' (kecha) — o'tgan zamon belgisi."},
+  {tense:"Gelecek Zaman",
+   q:'"O yarın okula ___." (U ertaga maktabga BORMAYDI)',
+   opts:["gitmedi","gitmiyor","gitmeyecek","gitmez"],ans:2,
+   exp:"git + me + yecek = gitmeyecek\nKelajak zamon inkor: fe'l + -me + -yecek/-yacak.\n'Yarın' (ertaga) — kelajak zamon belgisi."},
+  {tense:"Gelecek Zaman",
+   q:'"Ben yarın okula ___." (Men ertaga maktabga bormayapman — rejam yo\'q)',
+   opts:["gitmedim","gitmiyorum","gitmeyeceğim","gitmezdim"],ans:2,
+   exp:"git + me + yeceğ + im = gitmeyeceğim\nKelajak zamon inkor 1-şahs.\n'Yarın' kelajak belgisi."},
+  {tense:"Miş'li Geçmiş",
+   q:'-di\'li geçmiş va -miş\'li geçmiş orasidagi asosiy farq:',
+   opts:[
+     "Ikkalasi bir xil — faqat rasmiylik farq qiladi",
+     "-di: voqeani O'ZI KO'RGAN; -miş: ESHITGAN yoki KEYIN BILGAN",
+     "-di: kelajak vaqt; -miş: hozirgi vaqt",
+     "-di: og'zaki; -miş: yozma nutq uchun"],ans:1,
+   exp:"-di'li geçmiş: o'zi ko'rgan yoki ishtirok etgan.\nGeldi = Men o'z ko'zim bilan ko'rdim, u keldi.\n-miş'li geçmiş: o'zi ko'rmagan, eshitgan yoki taxmin qilgan.\nGelmiş = Birov menga aytdi, u kelgan ekan."},
+  {tense:"Geniş Zaman",
+   q:'"Güneş doğu\'dan ___." (Quyosh sharqdan chiqadi — umumiy haqiqat)',
+   opts:["doğuyor","doğdu","doğar","doğacak"],ans:2,
+   exp:"doğ + ar = doğar\nGeniş zamon ilmiy haqiqatlar va o'zgarmaydigan qonuniyatlar uchun.\n'Hozir ham, kecha ham, ertaga ham shunday' — geniş zamon."},
+  {tense:"Miş'li Geçmiş",
+   q:'"Hava çok soğukmuş!" — Bu gapni qaysi odam ishlatishi mumkin?',
+   opts:[
+     "Ko'chada sovuqni o'zi his qilgan odam",
+     "Termometrga qarab turgan odam",
+     "Uyida o'tirib, boshqalar sovuqdan shikoyat qilayotganini eshitgan odam",
+     "Ertangi havo haqida gapirayotgan odam"],ans:2,
+   exp:"-miş = o'zi sezmagan, boshqalardan eshitgan.\nUyida o'tirgan, boshqalar 'juda sovuq' deyishini eshitgan odam ishlatadi."},
+  {tense:"Geniş Zaman",
+   q:'"Su yüz derecede ___." — Bu gapda nima uchun geniş zamon ishlatilgan?',
+   opts:[
+     "Hozir sodir bo'layotgani uchun",
+     "Kecha sodir bo'lgani uchun",
+     "Umumiy va o'zgarmaydigan ilmiy haqiqat ekani uchun",
+     "Kelajakda sodir bo'lishi uchun"],ans:2,
+   exp:"Geniş zamon umumiy haqiqatlar uchun: 'Suv har doim 100°C da qaynaydi'.\nBu hozir ham, kecha ham, ertaga ham to'g'ri → geniş zamon."}
+],
+
+B2:[
+  {tense:"O'tgan davomli zamon",
+   q:'"Siz geldiğinizde ben ___." (Siz kelganingizda men UXLAYOTGAN EDIM)',
+   opts:["uyudum","uyuyordum","uyuyacaktım","uyumuştum"],ans:1,
+   exp:"uyu + yor + du + m = uyuyordum\n-iyor + -du = O'TGAN DAVOMLI ZAMON (Past Continuous).\nO'tmishda bir paytda davom etayotgan harakat.\n'Siz kelganingizda' — boshqa harakat, 'uxlash' esa davom etayotgan edi."},
+  {tense:"O'tgan kelgusi",
+   q:'"Bugün gelecekti ama hastalandı." — "gelecekti" qaysi zamonni ifodalaydi?',
+   opts:[
+     "Oddiy o'tgan zamon (-di)",
+     "Hozirgi davomli zamon (-iyor)",
+     "O'tgan kelgusi (-ecekti) — kelishi kerak edi, kelmadi",
+     "Geniş zamon (-ir)"],ans:2,
+   exp:"gel + ecek + ti = gelecekti\n-ecek/-acak + -ti = O'TGAN KELGUSI ZAMON.\nO'tmishda rejalashtirilgan lekin amalga oshmagan harakat.\n'Kelishi kerak edi, lekin kasallandi' → gelecekti."},
+  {tense:"O'tgan mukammal",
+   q:'"Ali oraya daha önce ___, bu yüzden her şeyi biliyordu."',
+   opts:["gitmişti","gidiyordu","gidecekti","gitti"],ans:0,
+   exp:"git + miş + ti = gitmişti\n-miş + -ti = O'TGAN MUKAMMAL ZAMON (Past Perfect).\nBiror o'tgan voqeadan OLDIN bo'lgan harakat.\n'Shu sababli hamma narsani bilardi' — avvalroq borgan → gitmişti."},
+  {tense:"Shartli gap",
+   q:'"Eğer hava güzel ___, parka gideceğiz." (Agar ob-havo yaxshi bo\'lsa)',
+   opts:["olur","olsa","olacak","oluyor"],ans:1,
+   exp:"ol + sa = olsa\nShartli gap uchun -sa/-se qo'shimchasi.\n'Eğer' (agar) + -sa/-se = haqiqiy shartli gap.\nNatija (-ecek) kelajakni ifodalaydi → gideceğiz."},
+  {tense:"Miş'li Geçmiş",
+   q:'Qaysi gapda so\'zlovchi voqeani O\'ZI KO\'RMAGAN?',
+   opts:[
+     "Bugün markete gittim.",
+     "Ben saat 8'de uyandım.",
+     "Dün gece deprem olmuş.",
+     "Ali dün buraya geldi."],ans:2,
+   exp:"\"olmuş\" = -miş'li geçmiş.\nSo'zlovchi zilzilani o'zi sezmagan (uyquda bo'lgan), KEYIN eshitib bilgan.\nQolgan gaplarda: gittim, uyandım, geldi — hammasi o'zi ishtirok etgan."},
+  {tense:"O'tgan davomli zamon",
+   q:'"Ben uyurken telefon ___." (Men uxlayotganimda telefon jiringladi)',
+   opts:["çaldı","çalıyordu","çalacaktı","çalmıştı"],ans:0,
+   exp:"çal + dı = çaldı\n1) uxlash (davomli) → uyuyordum\n2) telefon jiringlash (qisqa, to'satdan) → oddiy -dı.\nUzib yuboruvchi qisqa harakat → oddiy geçmiş (-dı)."},
+  {tense:"Shartli gap",
+   q:'"Daha çok çalış___, başarılı olurdun." (Ko\'proq ishlasayding, muvaffaqiyatli bo\'larding)',
+   opts:["saydın","saydınsa","saydıysan","sanmıydın"],ans:1,
+   exp:"çalış + saydın = çalışsaydın\nO'tmishda AMALGA OSHMAGAN SHART: -saydı + şahs.\n2-şahs yakka → -n: çalışsaydın.\nNatija: olurdun (-ır + -dı + -n) = bo'larding."},
+  {tense:"O'tgan mukammal",
+   q:'Qaysi gap KETMA-KETLIKNI to\'g\'riroq ifodalaydi?',
+   opts:[
+     '"Film başlamadan önce biletleri aldım." — aniqroq',
+     '"Film başlamadan önce biletleri almıştım." — aniqroq',
+     "Ikkalasi mutlaqo bir xil ma'noni anglatadi",
+     "Ikkalasi ham noto'g'ri"],ans:1,
+   exp:"\"almıştım\" (-mış + -tı) film boshlanishidan OLDIN olinganini aniq ko'rsatadi.\n\"aldım\" ham to'g'ri, lekin \"almıştım\" VAQT KETMA-KETLIGINI yanada ravshan ifodalaydi."},
+  {tense:"O'tgan davomli zamon",
+   q:'"Çocukken her yaz denize ___." (Bolaligimda har yoz dengizga borardim)',
+   opts:["gidiyorum","gittim","giderdim","gideceğim"],ans:2,
+   exp:"git + er + di + m = giderdim\nGeniş zaman + -di = O'TMISHDAGI ODATIY HARAKAT.\n'Çocukken' + 'her yaz' — o'tmishda takrorlanuvchi harakat → giderdim."},
+  {tense:"Shartli gap",
+   q:'"Eğer daha dikkatli ___, bu hatayı yapmazdın."',
+   opts:["olsaydın","olursun","oldun","olacaksın"],ans:0,
+   exp:"ol + saydı + n = olsaydın\nO'tmishdagi amalga oshmagan shart: -saydı + şahs.\n2-şahs yakka: -n → olsaydın.\nNatija: yapmazdın (-maz + -dı + -n) = qilmasding."},
+  {tense:"O'tgan davomli zamon",
+   q:'"Siz ders çalışırken ben ___." (Siz dars o\'qiyotganingizda men televizor ko\'rayotgan edim)',
+   opts:["televizyon izledim","televizyon izliyordum","televizyon izleyeceğim","televizyon izlemiştim"],ans:1,
+   exp:"izle + yor + du + m = izliyordum\nIkki parallel davomli harakat o'tmishda:\nsiz dars o'qish (davomli) + men televizor ko'rish (davomli) → -iyordum."},
+  {tense:"Shartli gap",
+   q:'"Param olsa, dünya turunu yapardım." — Bu gapda nima ifodalanmoqda?',
+   opts:[
+     "Haqiqiy reja — puli bor, sayohat qiladi",
+     "Hozirda amalga oshishi qiyin orzu (puli yo'q)",
+     "O'tmishda amalga oshmagan shart",
+     "Kelgusidagi aniq shart"],ans:1,
+   exp:"ol + sa = olsa + -ardım = 'hozirda noreal shart' (unreal present).\n'Param olsa' = puim bo'lsa edi (hozir yo'q).\nNatija (-ardı) = bo'lardi — amalga oshmagan."},
+  {tense:"O'tgan mukammal",
+   q:'"Doktor geldiğinde, hasta zaten ___." (Shifokor kelganda, bemor allaqachon ketgan edi)',
+   opts:["gitmişti","gidiyordu","gitti","gidecekti"],ans:0,
+   exp:"git + miş + ti = gitmişti\n'Zaten' (allaqachon) + -mişti = shifokordan OLDIN ketgan.\n-mişti: ikki o'tgan voqeadan biri oldinroq sodir bo'lgan → Past Perfect."},
+  {tense:"O'tgan kelgusi",
+   q:'"O filmi izleyecekti, ama arkadaşı çağırdı." — "izleyecekti" nimani anglatadi?',
+   opts:[
+     "U hozir film ko'ryapti",
+     "U film ko'rmoqchi edi (lekin ko'rmadi)",
+     "U film ko'rdi",
+     "U doim film ko'radi"],ans:1,
+   exp:"izle + yecek + ti = izleyecekti\nO'tgan kelgusi: rejalashtirilgan lekin amalga oshmagan.\n'ama arkadaşı çağırdı' — reja buzildi."},
+  {tense:"O'tgan davomli zamon",
+   q:'"Biz konuşurken o ___." (Biz gaplashayotganimizda u uxlayapti edi)',
+   opts:["uyudu","uyuyordu","uyumuştu","uyuyacaktı"],ans:1,
+   exp:"uyu + yor + du = uyuyordu\nParallel davomli harakat o'tmishda:\nbiz gaplashish (davomli) + u uxlash (davomli) → uyuyordu."},
+  {tense:"Shartli gap",
+   q:'"Biraz daha erken gelseydin, treni yakalardın." — Bu shartni ta\'riflang:',
+   opts:[
+     "Kelajakda amalga oshishi mumkin shart",
+     "Hozirda amalga oshishi qiyin shart",
+     "O'tmishda amalga oshmagan shart",
+     "Har doim to'g'ri umumiy shart"],ans:2,
+   exp:"gel + seydı + n = gelseydin\n-seydın = o'tmishda amalga oshmagan shart.\n'Ertaroq kelganingda (kelmading), poyezdni ushlagan bo'larding (ushlamading).'"},
+  {tense:"O'tgan mukammal",
+   q:'"Film başladığında herkes yerine ___." (Film boshlanganida hamma o\'z joyiga o\'tirgan edi)',
+   opts:["oturdu","oturuyordu","oturmuştu","oturacaktı"],ans:2,
+   exp:"otur + muş + tu = oturmuştu\nFilm boshlanishidan OLDIN o'tirishdi → Past Perfect (-muştu).\n'Film başladığında' — boshqa o'tgan harakat, o'tirish undan oldinroq."},
+  {tense:"O'tgan davomli zamon",
+   q:'"Küçükken her akşam masallar ___." (Bolaligimda har kech ertaklar o\'qirdim)',
+   opts:["okuyorum","okudum","okurdum","okuyacağım"],ans:2,
+   exp:"oku + r + du + m = okurdum\nGeniş zamon + -du = O'TMISHDAGI TAKRORLANUVCHI HARAKAT.\n'Her akşam' (har kech) + 'küçükken' (bolaligimda) — odat bo'lgan."},
+  {tense:"Shartli gap",
+   q:'"Hava iyi olursa, yarın pikniğe gideceğiz." — Bu shartni ta\'riflang:',
+   opts:[
+     "O'tmishda amalga oshmagan shart",
+     "Hozirda amalga oshishi qiyin shart",
+     "Kelajakda amalga oshishi mumkin haqiqiy shart",
+     "Har doim to'g'ri bo'lgan shart"],ans:2,
+   exp:"ol + ur + sa = olursa\n-ursa = haqiqiy kelajak shart (real conditional).\nKelajakda amalga oshishi mumkin: agar ob-havo yaxshi bo'lsa → boramiz."},
+  {tense:"O'tgan mukammal",
+   q:'"Ben oraya ___, bu yüzden her şeyi biliyordum." (Avval borgan edim — shuning uchun bilar edim)',
+   opts:["gidecektim","gitmişim","gitmiştim","gidiyordum"],ans:2,
+   exp:"git + miş + ti + m = gitmiştim\n-miştim = 1-şahs, o'tgan mukammal.\nO'tgan voqeadan OLDIN sodir bo'lgan harakat → gitmiştim.\n'Bu yüzden biliyordum' — avval borgan, shuning uchun bilgan."}
+]
+};
+
+/* ── Fisher-Yates shuffle ── */
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const LETTERS=['A','B','C','D'];
+let state={level:null,questions:[],currentQ:0,selected:null,answers:[]};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function startLevel(lv){
+  state={level:lv,questions:shuffle(QUESTIONS[lv]),currentQ:0,selected:null,answers:[]};
+  renderQuestion();
+  showScreen('quiz');
+}
+function goHome(){showScreen('welcome')}
+function retryLevel(){startLevel(state.level)}
+
+function renderQuestion(){
+  const{questions,currentQ,level}=state;
+  const q=questions[currentQ];
+  const total=questions.length;
+  const meta=LEVEL_META[level];
+  document.getElementById('progress-label').textContent=(currentQ+1)+' / '+total;
+  document.getElementById('progress-fill').style.width=(currentQ/total*100)+'%';
+  document.getElementById('level-tag').textContent=meta.label+' daraja';
+  const badge=document.getElementById('tense-badge');
+  badge.textContent=q.tense;
+  badge.style.background=TC[q.tense]||'#1a3a5c';
+  document.getElementById('question-text').textContent=q.q;
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML='<span class="opt-letter">'+LETTERS[i]+'</span>'+esc(opt);
+    btn.onclick=()=>handleAnswer(i);
+    grid.appendChild(btn);
+  });
+  document.getElementById('explanation-area').style.display='none';
+  const card=document.getElementById('question-card');
+  card.style.animation='none';
+  void card.offsetHeight;
+  card.style.animation='slideIn .25s ease';
+}
+
+function handleAnswer(i){
+  if(state.selected!==null)return;
+  state.selected=i;
+  const q=state.questions[state.currentQ];
+  const correct=i===q.ans;
+  state.answers.push({correct,tense:q.tense});
+  document.querySelectorAll('.option-btn').forEach((btn,idx)=>{
+    btn.classList.add('answered');
+    if(idx===q.ans)btn.classList.add('correct');
+    else if(idx===i)btn.classList.add('wrong');
+    else btn.classList.add('dimmed');
+    btn.onclick=null;
+  });
+  const box=document.getElementById('explanation-box');
+  const head=document.getElementById('exp-head');
+  if(correct){
+    box.classList.remove('wrong-exp');
+    head.className='exp-head c';
+    head.textContent="✅ To'g'ri!";
+  }else{
+    box.classList.add('wrong-exp');
+    head.className='exp-head w';
+    head.textContent="❌ Noto'g'ri. To'g'ri javob: "+LETTERS[q.ans]+') '+q.opts[q.ans];
+  }
+  document.getElementById('exp-text').textContent=q.exp;
+  const area=document.getElementById('explanation-area');
+  area.style.display='block';
+  const isLast=state.currentQ+1>=state.questions.length;
+  document.getElementById('next-btn').textContent=isLast?"📊 Natijalarni ko'rish":"Keyingi savol →";
+  setTimeout(()=>area.scrollIntoView({behavior:'smooth',block:'nearest'}),80);
+}
+
+function nextQuestion(){
+  state.currentQ++;
+  state.selected=null;
+  if(state.currentQ>=state.questions.length)showResults();
+  else renderQuestion();
+}
+
+function showResults(){
+  const{answers,questions,level}=state;
+  const score=answers.filter(a=>a.correct).length;
+  const total=questions.length;
+  const meta=LEVEL_META[level];
+  const pct=score/total;
+  let emoji,msg;
+  if(pct===1)      {emoji="🏆";msg="Mukammal natija! Siz bu darajani to'liq egallagan!";}
+  else if(pct>=0.8){emoji="⭐";msg="Juda yaxshi! Ozgina mashq bilan mukammal bo'lasiz.";}
+  else if(pct>=0.6){emoji="👍";msg="Yaxshi natija! Qiyinroq savollarni takrorlang.";}
+  else if(pct>=0.4){emoji="📚";msg="O'rtacha natija. Ko'proq mashq kerak.";}
+  else             {emoji="💪";msg="Davom eting! Har bir xatoda ko'proq o'rganasiz.";}
+  document.getElementById('result-emoji').textContent=emoji;
+  document.getElementById('result-sub').textContent=meta.label+' — '+meta.title;
+  document.getElementById('score-num').textContent=score;
+  document.getElementById('score-denom').textContent='/ '+total;
+  document.getElementById('score-msg-text').textContent=msg;
+  document.getElementById('progress-fill').style.width='100%';
+  const map={};
+  answers.forEach((a,i)=>{
+    const t=questions[i].tense;
+    if(!map[t])map[t]={correct:0,total:0};
+    map[t].total++;
+    if(a.correct)map[t].correct++;
+  });
+  const list=document.getElementById('breakdown-list');
+  list.innerHTML='';
+  Object.entries(map).forEach(([tense,stat])=>{
+    const r=stat.correct/stat.total;
+    const cls=r>=0.7?'good':r>=0.4?'mid':'bad';
+    const row=document.createElement('div');
+    row.className='breakdown-row';
+    row.innerHTML='<span class="br-tense" style="color:'+(TC[tense]||'#1a3a5c')+'">'+esc(tense)+'</span><span class="br-score '+cls+'">'+stat.correct+'/'+stat.total+'</span>';
+    list.appendChild(row);
+  });
+  showScreen('results');
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
